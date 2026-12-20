@@ -1,6 +1,7 @@
 """鉴权 API（P0-1）"""
 from fastapi import APIRouter, HTTPException
 
+from app.config import REGISTRATION_OPEN
 from app.core.security import create_token, hash_password, verify_password
 from app.models.schemas import LoginRequest, RegisterRequest
 from app.store import store
@@ -10,6 +11,8 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 @router.post("/register")
 async def register(req: RegisterRequest):
+    if not REGISTRATION_OPEN:
+        raise HTTPException(403, "当前仅开放受邀体验")
     username = req.username.strip()
     if len(username) < 2:
         raise HTTPException(400, "用户名至少 2 个字符")

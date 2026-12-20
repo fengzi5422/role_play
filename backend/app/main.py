@@ -3,14 +3,17 @@ import hmac
 import logging
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api import (
     asr, auth, characters, chat, conversations, groups, memory, tts)
 from app.config import (
-    AUTH_ENABLED, CORS_ALLOW_ORIGIN_LIST, DATA_DIR, DB_PATH, HOST,
+    AUTH_ENABLED, CORS_ALLOW_ORIGIN_LIST, DATA_DIR, DB_PATH, HOST, REGISTRATION_OPEN,
     IDLE_SWEEP_INTERVAL, LOG_LEVEL, METRICS_ENABLED, METRICS_TOKEN, PORT)
 from app.core.metrics import metrics
 from app.core.trace import RequestIdFilter, new_request_id, request_id_var
@@ -106,6 +109,15 @@ app.include_router(groups.router)
 app.include_router(asr.router)
 app.include_router(tts.router)
 app.include_router(conversations.router)
+if not REGISTRATION_OPEN:
+    @app.get("/play/", response_class=HTMLResponse, include_in_schema=False)
+    @app.get("/play/index.html", response_class=HTMLResponse, include_in_schema=False)
+    async def invited_play():
+        page = Path(__file__).with_name("play").joinpath("index.html").read_text(encoding="utf-8")
+        return page.replace('<button id="mode"', '<small>仅限受邀账号体验</small><button hidden id="mode"')
+
+
+app.mount("/play", StaticFiles(directory=Path(__file__).with_name("play"), html=True), name="play")
 
 
 @app.get("/")

@@ -8,6 +8,8 @@
 - 蒸馏/聊天模型分离（DISTILL_MODEL，sleep-time 思路）
 """
 import asyncio
+import sqlite3
+from contextlib import closing
 import json
 import logging
 import re
@@ -16,7 +18,8 @@ from typing import AsyncGenerator, Dict, List, Optional
 import httpx
 
 from app.config import (
-    LLM_API_KEY, LLM_BASE_URL, LLM_MODEL, LLM_FALLBACK_MODEL,
+    DATA_DIR, LLM_API_KEY, LLM_BASE_URL, LLM_MODEL, LLM_FALLBACK_MODEL,
+    LLM_DAILY_LIMIT, LLM_REASONING_EFFORT,
     LLM_TEMPERATURE, LLM_MAX_TOKENS, DISTILL_MODEL,
     EMBED_BASE_URL, EMBED_API_KEY, EMBED_MODEL,
 )
@@ -57,6 +60,19 @@ def extract_json(content: str) -> Optional[dict]:
         except json.JSONDecodeError:
             pass
     return None
+
+
+def reserve_call():
+    """Count every outgoing attempt, including retries and background tasks, per UTC day."""
+    if LLM_DAILY_LIMIT <= 0:
+        return
+    with closing(sqlite3.connect(DATA_DIR / "model-usage.db", timeout=2)) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS usage (day TEXT PRIMARY KEY, calls INTEGER NOT NULL)")
+        row = db.execute(
+            "INSERT INTO usage VALUES(date('now'), 1) ON CONFLICT(day) "
+            "DO UPDATE SET calls=calls+1 WHERE calls < ?", (LLM_DAILY_LIMIT,))
+        if not row.rowcount:
+            raise RuntimeError("体验模型今日调用已达上限")
 
 
 class LLMGateway:
@@ -151,6 +167,7 @@ class LLMGateway:
         raise last_exc or RuntimeError("LLM 流式调用失败")
 
     async def _stream_attempt(self, payload: dict) -> AsyncGenerator[str, None]:
+        reserve_call()
         async with self.client.stream("POST", "/chat/completions", json=payload) as response:
             response.raise_for_status()
             async for line in response.aiter_lines():
@@ -178,6 +195,11 @@ class LLMGateway:
             "max_tokens": max_tokens or LLM_MAX_TOKENS,
             "stream": stream,
         }
+        if LLM_REASONING_EFFORT:
+            payload["reasoning_effort"] = LLM_REASONING_EFFORT
+        if LLM_DAILY_LIMIT > 0:
+            payload["model"] = LLM_MODEL
+            payload["max_tokens"] = min(payload["max_tokens"], LLM_MAX_TOKENS)
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
@@ -196,6 +218,7 @@ class LLMGateway:
                 if m != payload["model"] and attempt == 0:
                     metrics.observe_llm("fallback")
                 try:
+                    reserve_call()
                     resp = await self.client.post("/chat/completions", json=p)
                     if resp.status_code in RETRY_STATUS:
                         last_err = httpx.HTTPStatusError(

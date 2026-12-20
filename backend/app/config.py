@@ -12,6 +12,9 @@ if not DATA_DIR.is_absolute():
     DATA_DIR = (BASE_DIR / DATA_DIR).resolve()
 
 # LLM 配置
+REGISTRATION_OPEN = os.getenv("REGISTRATION_OPEN", "true").lower() == "true"
+LLM_DAILY_LIMIT = int(os.getenv("LLM_DAILY_LIMIT", "0"))
+LLM_REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT", "")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.deepseek.com/v1")
 LLM_MODEL = os.getenv("LLM_MODEL", "deepseek-chat")

@@ -1,0 +1,62 @@
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body { margin:0; background:#f5f3fa; color:#26233e; font:16px/1.6 system-ui,"PingFang SC",sans-serif }
+main { width:min(1040px,92%); margin:auto; padding-bottom:24px }
+header { display:flex; align-items:center; gap:16px; padding:20px 0; border-bottom:1px solid #dad6e5 }
+.brand { font-size:22px; font-weight:750; letter-spacing:.08em; white-space:nowrap }
+.brand span { color:#664d9b }
+.sub,small,#account { font-size:13px; color:#645e74 }
+#account { margin-left:auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#status { font-size:14px; color:#66417b; margin:8px 0; min-height:1.6em; overflow-wrap:anywhere }
+#status[data-error] { color:#942d3e }
+#welcome,#room { display:grid; background:white; border-radius:22px; overflow:hidden; box-shadow:0 14px 48px #3f345513 }
+#welcome { grid-template-columns:1.1fr 1fr; min-height:480px; margin:clamp(8px,5vh,56px) auto; max-width:960px }
+.scene { background:#232542; color:white; position:relative; isolation:isolate; padding:clamp(24px,4vw,50px) }
+.scene svg { position:absolute; bottom:0; left:0; width:100%; height:100%; z-index:-1 }
+.scene div { text-shadow:0 2px 12px #302c55 }
+.scene p { font-size:15px; line-height:1.9 }
+h1,h2 { line-height:1.35; margin:0 }
+h1 { font-family:serif; font-size:clamp(28px,3vw,39px) }
+h2 { margin-bottom:6px; font-size:26px }
+form,label { display:flex; flex-direction:column; gap:16px }
+label { font-size:14px; font-weight:600; gap:6px }
+#auth { padding:clamp(25px,4vw,60px); justify-content:center }
+input,textarea,button,select { border-radius:11px; font:inherit; padding:11px 14px; color:inherit; min-width:0 }
+input,textarea,select { width:100%; background:#faf9fd; font-size:16px; font-weight:400; border:1px solid #d8d4e3 }
+textarea { resize:vertical }
+button,summary { cursor:pointer; border:0; font-weight:600 }
+:focus-visible { outline:3px solid #9267cd; outline-offset:3px }
+.primary { background:#5a428c; color:white }
+.primary:hover { background:#432f70 }
+.quiet,summary { color:#594388; background:transparent; padding:7px 0; font-size:14px }
+.quiet:hover,summary:hover { text-decoration:underline }
+button:disabled { cursor:default; opacity:.55 }
+#room { grid-template-columns:280px minmax(0,1fr); height:max(460px,calc(100dvh - 144px)) }
+aside { padding:22px; background:#eae6f3; overflow:auto }
+details { margin-top:13px; border-top:1px solid #d2cbe2; padding-top:10px }
+#create { padding:12px 0 }
+#dialogue { display:flex; flex-direction:column; padding:20px; min-height:0; min-width:0 }
+#messages { flex:1; overflow:auto; padding:0 5px 20px; scrollbar-width:thin }
+#messages p { max-width:85%; width:fit-content; white-space:pre-wrap; overflow-wrap:anywhere; margin:12px 0; padding:11px 15px; border-radius:4px 15px 15px; background:#f0eff6 }
+#messages p.user { background:#514078; color:white; margin-left:auto; border-radius:15px 4px 15px 15px }
+#messages p.hint { background:none; color:#655f74; text-align:center; margin:32px auto }
+#composer { flex-direction:row; align-items:center; gap:10px; margin-bottom:8px }
+#composer button { flex:none }
+#draft { max-height:150px }
+@media(max-width:700px) {
+  header { padding:12px 0 }
+  #welcome,#room { grid-template-columns:minmax(0,1fr); margin:0 }
+  #room { grid-template-rows:auto minmax(0,1fr); height:max(560px,calc(100dvh - 120px)) }
+  aside { max-height:42dvh; padding:12px 16px }
+  aside>label { flex-direction:row; align-items:center; white-space:nowrap }
+  #characters { flex:1; padding:6px }
+  details { margin:0; padding:0; border:none }
+  #reload { float:right }
+  #dialogue { padding:12px }
+  .scene { min-height:170px; padding:22px }
+  .scene svg { left:auto; right:0; width:50%; mask-image:linear-gradient(90deg,transparent,#000 55%) }
+  .scene p { margin:10px 0 0; font-size:12px }
+  h1 { font-size:23px }
+  .sub { display:none }
+  #auth { padding:24px; gap:12px }
+}

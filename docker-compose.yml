@@ -2,7 +2,7 @@ services:
   backend:
     build: ./backend
     ports:
-      - "8000:8000"
+      - "127.0.0.1:${ROLE_PLAY_PORT:-18000}:8000"
     environment:
       # 覆盖 .env 里的本机路径：容器内数据库落在命名卷，重建镜像不丢数据
       DATA_DIR: /data
