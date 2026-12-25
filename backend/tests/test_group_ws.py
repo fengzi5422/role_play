@@ -147,3 +147,16 @@ def test_ws_stays_usable_after_disconnect_mid_reply(client, token, group, fake_l
         ws.send_json({"type": "ping"})
         assert ws.receive_json() == {"type": "pong"}
     assert store.count_messages(group["sid"]) >= 1
+
+
+def test_mobile_session_and_roster(client, user, group):
+    headers = user["headers"]
+    path = "/api/groups/" + group["gid"]
+    for url in ("/api/groups", path):
+        data = client.get(url, headers=headers).json()
+        row = data[0] if isinstance(data, list) else data
+        assert [m["character_id"] for m in row["members"]] == group["ids"]
+        assert [m["name"] for m in row["members"]] == ["阿强", "小美"]
+    with client.websocket_connect(path + "/ws", headers=headers) as ws:
+        ws.send_json({"type": "ping"})
+        assert ws.receive_json() == {"type": "pong"}

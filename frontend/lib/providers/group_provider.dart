@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../config/api_config.dart';
+import '../services/session.dart';
 import '../models/group.dart';
 import '../services/group_api.dart';
 import '../services/group_ws.dart';
@@ -67,7 +67,7 @@ class GroupProvider extends ChangeNotifier {
 
   /// 加载群聊列表
   Future<void> loadGroups() async {
-    final groups = await _api.listGroups(ApiConfig.defaultUserId);
+    final groups = await _api.listGroups(Session.userIdOrEmpty);
     if (groups == null) {
       _error = '群聊列表加载失败，请确认后端服务已启动';
     } else {
@@ -80,7 +80,7 @@ class GroupProvider extends ChangeNotifier {
   /// 创建群聊
   Future<GroupInfo?> createGroup(String name, List<String> characterIds) async {
     final group = await _api.createGroup(
-      userId: ApiConfig.defaultUserId,
+      userId: Session.userIdOrEmpty,
       name: name,
       characterIds: characterIds,
     );
@@ -94,7 +94,7 @@ class GroupProvider extends ChangeNotifier {
   }
 
   Future<bool> deleteGroup(String groupId) async {
-    final ok = await _api.deleteGroup(ApiConfig.defaultUserId, groupId);
+    final ok = await _api.deleteGroup(Session.userIdOrEmpty, groupId);
     if (ok) {
       _groups = _groups.where((g) => g.groupId != groupId).toList();
       _notify();
@@ -115,7 +115,7 @@ class GroupProvider extends ChangeNotifier {
     _targetCharacterId = null;
     _notify();
 
-    final history = await _api.history(ApiConfig.defaultUserId, group.groupId);
+    final history = await _api.history(Session.userIdOrEmpty, group.groupId);
     if (_current?.groupId != group.groupId) return;
     if (history == null) {
       _error = '群聊历史加载失败';
@@ -130,7 +130,7 @@ class GroupProvider extends ChangeNotifier {
 
   Future<void> _connectWs(GroupInfo group) async {
     final ok = await _ws.connect(
-      userId: ApiConfig.defaultUserId,
+      userId: Session.userIdOrEmpty,
       groupId: group.groupId,
       onEvent: _handleWsEvent,
       onError: (err) {
@@ -177,7 +177,7 @@ class GroupProvider extends ChangeNotifier {
   Future<void> endGroup() async {
     final group = _current;
     if (group == null) return;
-    await _api.endGroup(ApiConfig.defaultUserId, group.groupId);
+    await _api.endGroup(Session.userIdOrEmpty, group.groupId);
   }
 
   // ---------- 流式事件（SSE 与 WebSocket 共用）----------
@@ -268,7 +268,7 @@ class GroupProvider extends ChangeNotifier {
     }
 
     await _api.chat(
-      userId: ApiConfig.defaultUserId,
+      userId: Session.userIdOrEmpty,
       groupId: group.groupId,
       message: text,
       replyMode: _replyMode,

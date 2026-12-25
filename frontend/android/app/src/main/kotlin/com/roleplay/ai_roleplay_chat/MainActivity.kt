@@ -123,7 +123,8 @@ class MainActivity : FlutterActivity() {
                     if (url.isNullOrEmpty()) {
                         result.success(false)
                     } else {
-                        result.success(playUrl(url))
+                        val headers = call.argument<Map<String, String>>("headers").orEmpty()
+                        result.success(playUrl(url, headers))
                     }
                 }
 
@@ -308,13 +309,13 @@ class MainActivity : FlutterActivity() {
 
     // ---------- 云端 TTS 播放 ----------
 
-    private fun playUrl(url: String): Boolean {
+    private fun playUrl(url: String, headers: Map<String, String>): Boolean {
         stopPlayback()
         return try {
             val player = MediaPlayer()
             mediaPlayer = player
             player.setAudioStreamType(android.media.AudioManager.STREAM_MUSIC)
-            player.setDataSource(url)
+            player.setDataSource(url, headers)
             player.setOnPreparedListener { it.start() }
             player.setOnCompletionListener {
                 channel?.invokeMethod("onTtsDone", null)

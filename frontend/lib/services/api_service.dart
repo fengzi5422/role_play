@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
+import 'session.dart';
 import '../models/chat_message.dart';
 
 /// API 服务 - 处理后端通信
 class ApiService {
-  final http.Client _client = http.Client();
+  final http.Client _client = SessionClient();
 
   /// 发送消息，SSE 流式接收
   /// onToken: 每收到一个 token 回调
@@ -20,6 +21,7 @@ class ApiService {
     double? temperature,
     required Function(String) onToken,
     required Function(String) onDone,
+    void Function(String)? onReplace,
     required Function(String) onError,
   }) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.chatSend}');
@@ -64,6 +66,8 @@ class ApiService {
                 final type = parsed['type'];
                 if (type == 'token') {
                   onToken(parsed['content'] ?? '');
+                } else if (type == 'replace') {
+                  onReplace?.call(parsed['content'] ?? '');
                 } else if (type == 'done') {
                   onDone(parsed['session_id'] ?? '');
                 } else if (type == 'error') {

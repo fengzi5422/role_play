@@ -35,7 +35,7 @@ class GroupInfo {
         .map((e) => GroupMember.fromJson(e as Map<String, dynamic>))
         .toList();
     return GroupInfo(
-      groupId: json['group_id'] ?? '',
+      groupId: json['id'] ?? json['group_id'] ?? '',
       name: json['name'] ?? '',
       members: members,
     );

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../config/api_config.dart';
+import '../services/session.dart';
 import '../models/group.dart';
 import '../providers/group_provider.dart';
 import '../services/api_service.dart';
@@ -9,7 +9,7 @@ import '../services/api_service.dart';
 /// 新建群聊弹层：填写群名 + 选择 1~4 个角色
 Future<GroupInfo?> showGroupCreateDialog(BuildContext context) async {
   final api = ApiService();
-  final characters = await api.listCharacters(ApiConfig.defaultUserId);
+  final characters = await api.listCharacters(Session.userIdOrEmpty);
   api.dispose();
 
   if (!context.mounted) return null;

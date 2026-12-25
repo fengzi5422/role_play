@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../config/api_config.dart';
+import 'session.dart';
 
 /// 群聊 WebSocket 客户端（M2.1）
 ///
@@ -27,7 +28,9 @@ class GroupWsClient {
     try {
       final wsBase = ApiConfig.baseUrl.replaceFirst('http', 'ws');
       final url = '$wsBase/api/groups/$groupId/ws?user_id=$userId';
-      final socket = await WebSocket.connect(url)
+      final account = Session.current;
+      if (account == null) return false;
+      final socket = await WebSocket.connect(url, headers: account.headers)
           .timeout(const Duration(seconds: 3));
 
       _socket = socket;

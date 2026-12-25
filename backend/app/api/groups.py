@@ -23,17 +23,29 @@ class GroupUpdate(BaseModel):
     scheduler: Optional[dict] = None
 
 
+def _with_members(user_id: str, group: dict) -> dict:
+    """Preserve member names for clients that render the group roster."""
+    members = []
+    for cid in group["member_ids"]:
+        profile = store.get_character(user_id, cid)
+        if profile:
+            members.append({"character_id": cid, "name": profile["name"],
+                            "description": profile["description"]})
+    return {**group, "members": members}
+
+
 @router.post("")
 async def create_group(request: GroupCreate, user_id: str = UserDep):
     try:
-        return group_service.create_group(user_id, request.name, request.character_ids)
+        group = group_service.create_group(user_id, request.name, request.character_ids)
+        return _with_members(user_id, group)
     except ValueError as e:
         raise HTTPException(400, str(e))
 
 
 @router.get("")
 async def list_groups(user_id: str = UserDep):
-    return group_service.list_groups(user_id)
+    return [_with_members(user_id, g) for g in group_service.list_groups(user_id)]
 
 
 @router.get("/{group_id}")
@@ -41,7 +53,7 @@ async def get_group(group_id: str, user_id: str = UserDep):
     group = group_service.get_group(user_id, group_id)
     if not group:
         raise HTTPException(404, "群聊不存在")
-    return group
+    return _with_members(user_id, group)
 
 
 @router.put("/{group_id}")
@@ -123,6 +135,9 @@ async def end_group_chat(group_id: str, user_id: str = UserDep):
 
 def _ws_user(websocket: WebSocket, token: str, user_id: str) -> Optional[str]:
     if AUTH_ENABLED:
+        bearer = websocket.headers.get("authorization", "")
+        if bearer.startswith("Bearer "):
+            token = bearer[7:]
         uid = decode_token(token or "")
         return uid
     return user_id or None

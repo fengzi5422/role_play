@@ -7,6 +7,8 @@ import 'providers/conversation_provider.dart';
 import 'providers/group_provider.dart';
 import 'providers/voice_provider.dart';
 import 'screens/home_shell.dart';
+import 'screens/login_screen.dart';
+import 'services/session.dart';
 
 void main() {
   runApp(const MyApp());
@@ -14,6 +16,29 @@ void main() {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<Session?>(
+      stream: Session.changes,
+      initialData: Session.current,
+      builder: (context, snapshot) {
+        final account = snapshot.data;
+        if (account == null) {
+          return MaterialApp(
+            title: '夜话',
+            theme: ThemeData(colorSchemeSeed: const Color(0xff43517a)),
+            home: const LoginScreen(),
+          );
+        }
+        return _Workspace(key: ObjectKey(account));
+      },
+    );
+  }
+}
+
+class _Workspace extends StatelessWidget {
+  const _Workspace({super.key});
 
   @override
   Widget build(BuildContext context) {

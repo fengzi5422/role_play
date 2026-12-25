@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../config/api_config.dart';
+import '../services/session.dart';
 import '../models/conversation.dart';
 import '../services/conversation_api.dart';
 
@@ -21,7 +21,7 @@ class ConversationProvider extends ChangeNotifier {
   Future<void> load() async {
     _loading = true;
     notifyListeners();
-    final items = await _api.list(ApiConfig.defaultUserId);
+    final items = await _api.list(Session.userIdOrEmpty);
     if (items == null) {
       _error = '会话列表加载失败，请确认后端服务已启动';
     } else {

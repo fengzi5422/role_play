@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../models/chat_message.dart';
 import '../services/api_service.dart';
-import '../config/api_config.dart';
+import '../services/session.dart';
 
 /// 聊天状态管理
 class ChatProvider extends ChangeNotifier {
@@ -62,7 +62,7 @@ class ChatProvider extends ChangeNotifier {
   Future<void> loadHistory() async {
     if (_characterId.isEmpty || _messages.isNotEmpty) return;
     final history = await _api.fetchHistory(
-      userId: ApiConfig.defaultUserId,
+      userId: Session.userIdOrEmpty,
       characterId: _characterId,
     );
     if (history == null) return;
@@ -89,7 +89,7 @@ class ChatProvider extends ChangeNotifier {
     notifyListeners();
 
     await _api.sendMessage(
-      userId: ApiConfig.defaultUserId,
+      userId: Session.userIdOrEmpty,
       characterId: _characterId,
       sessionId: _sessionId,
       message: text,
@@ -101,6 +101,12 @@ class ChatProvider extends ChangeNotifier {
           _messages.last = _messages.last.copyWith(
             content: _messages.last.content + token,
           );
+          notifyListeners();
+        }
+      },
+      onReplace: (content) {
+        if (_messages.isNotEmpty && _messages.last.isStreaming) {
+          _messages.last = _messages.last.copyWith(content: content);
           notifyListeners();
         }
       },
@@ -137,7 +143,7 @@ class ChatProvider extends ChangeNotifier {
   Future<void> endSession() async {
     if (_sessionId == null) return;
     await _api.endSession(
-      userId: ApiConfig.defaultUserId,
+      userId: Session.userIdOrEmpty,
       characterId: _characterId,
       sessionId: _sessionId!,
     );

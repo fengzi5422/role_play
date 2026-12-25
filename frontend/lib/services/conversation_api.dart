@@ -3,11 +3,12 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
+import 'session.dart';
 import '../models/conversation.dart';
 
 /// 会话列表 API
 class ConversationApi {
-  final http.Client _client = http.Client();
+  final http.Client _client = SessionClient();
 
   /// 失败返回 null
   Future<List<ConversationItem>?> list(String userId) async {

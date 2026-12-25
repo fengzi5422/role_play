@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../config/api_config.dart';
+import '../services/session.dart';
 import '../models/chat_message.dart';
 import '../services/api_service.dart';
 import '../widgets/app_avatar.dart';
@@ -47,7 +47,7 @@ class _CharacterFormScreenState extends State<CharacterFormScreen> {
   Future<void> _fetchDetail() async {
     setState(() => _loading = true);
     final detail = await _api.getCharacter(
-      userId: ApiConfig.defaultUserId,
+      userId: Session.userIdOrEmpty,
       characterId: widget.character!.characterId,
     );
     if (!mounted) return;
@@ -74,14 +74,14 @@ class _CharacterFormScreenState extends State<CharacterFormScreen> {
     Character? saved;
     if (_isEdit) {
       saved = await _api.updateCharacter(
-        userId: ApiConfig.defaultUserId,
+        userId: Session.userIdOrEmpty,
         characterId: widget.character!.characterId,
         name: name,
         rawContent: content,
       );
     } else {
       saved = await _api.createCharacter(
-        userId: ApiConfig.defaultUserId,
+        userId: Session.userIdOrEmpty,
         name: name,
         rawContent: content,
       );

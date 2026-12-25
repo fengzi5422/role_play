@@ -3,11 +3,12 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
+import 'session.dart';
 import '../models/group.dart';
 
 /// 群聊 API（M2）
 class GroupApi {
-  final http.Client _client = http.Client();
+  final http.Client _client = SessionClient();
 
   Uri _uri(String path, [Map<String, String>? query]) {
     final base = '${ApiConfig.baseUrl}$path';

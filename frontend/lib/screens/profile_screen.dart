@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../config/api_config.dart';
+import '../services/session.dart';
 import '../providers/app_settings_provider.dart';
 import '../providers/voice_provider.dart';
 import '../widgets/app_avatar.dart';
@@ -19,7 +19,10 @@ class ProfileScreen extends StatelessWidget {
     final ttsStatus = voice.ttsAvailable ? '已启用' : '不可用';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('我的')),
+      appBar: AppBar(title: const Text('我的'), actions: [
+        TextButton(onPressed: () => Session.current = null,
+            child: const Text('退出登录')),
+      ]),
       body: ListView(
         children: [
           const SizedBox(height: 16),
@@ -41,7 +44,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      ApiConfig.defaultUserId,
+                      Session.current?.username ?? '',
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey.shade500,

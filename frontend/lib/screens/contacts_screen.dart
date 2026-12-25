@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../config/api_config.dart';
+import '../services/session.dart';
 import '../models/chat_message.dart';
 import '../models/group.dart';
 import '../providers/chat_provider.dart';
@@ -52,7 +52,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
   }
 
   Future<void> _loadCharacters() async {
-    final chars = await _api.listCharacters(ApiConfig.defaultUserId);
+    final chars = await _api.listCharacters(Session.userIdOrEmpty);
     if (!mounted) return;
     setState(() {
       _loadingChars = false;
@@ -138,7 +138,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
     if (confirmed != true || !mounted) return;
 
     final ok = await _api.deleteCharacter(
-      userId: ApiConfig.defaultUserId,
+      userId: Session.userIdOrEmpty,
       characterId: ch.characterId,
     );
     if (!mounted) return;

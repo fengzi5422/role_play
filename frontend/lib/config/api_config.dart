@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'dart:io' show Platform;
 
 /// API 配置
 class ApiConfig {
@@ -7,8 +7,11 @@ class ApiConfig {
   /// - Android 模拟器：10.0.2.2 指向宿主机
   /// - Android 真机：需改成宿主机的局域网 IP
   static String get baseUrl {
-    if (kIsWeb) return 'http://localhost:8000';
-    if (defaultTargetPlatform == TargetPlatform.android) {
+    const endpoint = String.fromEnvironment('ROLE_PLAY_API');
+    if (endpoint.isNotEmpty) return endpoint;
+    if (const bool.fromEnvironment('dart.library.js_interop'))
+      return 'http://localhost:8000';
+    if (Platform.isAndroid) {
       return 'http://10.0.2.2:8000';
     }
     return 'http://localhost:8000';
@@ -21,7 +24,4 @@ class ApiConfig {
   static const String characters = '/api/characters';
   static const String longTermMemory = '/api/memory/long-term';
   static const String characterMemory = '/api/memory/character';
-
-  // 默认用户 ID（M0 阶段简化，后续加登录）
-  static const String defaultUserId = 'user_001';
 }

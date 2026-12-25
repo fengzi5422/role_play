@@ -7,6 +7,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
+import 'session.dart';
 
 /// 设备端语音能力封装（M1.0）
 ///
@@ -232,6 +233,7 @@ class VoiceService {
   Future<String> transcribeFile(String path) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}/api/asr/transcribe');
     final req = http.MultipartRequest('POST', uri)
+      ..headers.addAll(Session.current!.headers)
       ..files.add(await http.MultipartFile.fromPath('file', path));
     final streamed = await req.send().timeout(const Duration(seconds: 120));
     final body = await streamed.stream.bytesToString();
@@ -293,7 +295,7 @@ class VoiceService {
     try {
       final started = await _asr.invokeMethod<bool>(
             'playUrl',
-            {'url': url.toString()},
+            {'url': url.toString(), 'headers': Session.current!.headers},
           ) ??
           false;
       if (!started) return false;

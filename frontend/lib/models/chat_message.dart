@@ -55,10 +55,10 @@ class Character {
 
   factory Character.fromJson(Map<String, dynamic> json) {
     return Character(
-      characterId: json['character_id'] ?? '',
+      characterId: json['id'] ?? json['character_id'] ?? '',
       name: json['name'] ?? '',
       description: json['description'] ?? '',
-      rawContent: json['raw_content'] ?? '',
+      rawContent: json['card_json']?['raw_content'] ?? json['raw_content'] ?? '',
     );
   }
 }
