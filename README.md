@@ -25,7 +25,7 @@ cp backend/.env.example backend/.env
 | 参数 | 用途 |
 |---|---|
 | `LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL` | 兼容 OpenAI 的接口地址、个人密钥和对话模型 |
-| `DISTILL_MODEL`、`LLM_FALLBACK_MODEL` | 记忆提炼和回退模型，需由所选服务提供 |
+| `DISTILL_MODEL`、`LLM_FALLBACK_MODEL` | 指定服务商提供的记忆提炼模型与备用对话模型 |
 | `DB_PATH=/data/roleplay.db` | 将 SQLite 数据库保存在 Compose 的持久卷中 |
 | `REGISTRATION_OPEN` | 本地首次注册时设为 `true`，设为 `false` 后仅已有账号可登录 |
 | `LLM_DAILY_LIMIT` | 模型调用额度，公开部署前应设定合适的上限 |
@@ -35,7 +35,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-访问 [本地单聊](http://127.0.0.1:18000/play/) 或检查 [服务状态](http://127.0.0.1:18000/health)。用 `docker compose logs -f backend` 查看服务日志，`docker compose stop` 停止服务。公开体验入口使用 HTTP，仅供受邀用户测试，请勿使用常用密码或输入私人内容。
+访问 [本地单聊](http://127.0.0.1:18000/play/) 或检查 [服务状态](http://127.0.0.1:18000/health)。用 `docker compose logs -f backend` 查看服务日志，`docker compose stop` 停止服务。受邀用户可通过 HTTP 入口体验单聊，请使用体验专用密码和虚构的角色素材。
 
 ## 技术实现
 
